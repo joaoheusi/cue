@@ -18,8 +18,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check that the Xcode project matches project.yml
         run: |
-          brew install xcodegen
-          xcodegen generate --quiet
+          # Pinned: newer XcodeGen releases write a different project file than the one committed.
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate --quiet
           git diff --exit-code -- Cue.xcodeproj
       - name: Unit tests
         run: make test-unit

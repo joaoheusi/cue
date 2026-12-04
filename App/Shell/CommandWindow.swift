@@ -30,6 +30,7 @@ final class CommandPanel: NSPanel {
     var scope: CommandScope = .prompts
     var openID = UUID()
     var hidesSwitcher = false
+    var recent = RecentChoice<CommandScope>(lifetime: 300)
 }
 
 struct HidesSwitcherKey: PreferenceKey {
@@ -68,6 +69,11 @@ struct HidesSwitcherKey: PreferenceKey {
         }
     }
 
+    /// The palette hotkey path: opens the tab used last if the panel closed under five minutes ago, else Search.
+    func toggleRecent() {
+        toggle(panel.isVisible ? state.scope : state.recent.value(at: Date()) ?? .prompts)
+    }
+
     func show(_ scope: CommandScope) {
         let opening = !panel.isVisible || !panel.isKeyWindow
         var invocation: Invocation?
@@ -94,6 +100,7 @@ struct HidesSwitcherKey: PreferenceKey {
 
     func hide(cancel: Bool) {
         if cancel, !context.keepsRunning() { context.invocation?.cancelled = true }
+        if panel.isVisible { state.recent.leave(state.scope, at: Date()) }
         hiding = true
         panel.orderOut(nil)
         hiding = false

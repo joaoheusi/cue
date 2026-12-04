@@ -90,7 +90,7 @@ import UniformTypeIdentifiers
         let palette = snapshot.bindings["palette"] ?? snapshot.settings.paletteShortcut
         if let shortcut = Shortcut(palette) {
             do {
-                try context.hotKeys.register("palette", shortcut) { [weak self] in self?.context.openCommand(.prompts) }
+                try context.hotKeys.register("palette", shortcut) { [weak self] in self?.context.openPalette() }
             } catch {
                 context.hotKeys.markUnavailable("palette", shortcut, reason: error.message)
             }
@@ -146,7 +146,7 @@ import UniformTypeIdentifiers
     func setPaletteShortcut(_ shortcut: Shortcut?) async {
         if let shortcut {
             do {
-                try context.hotKeys.register("palette", shortcut) { [weak self] in self?.context.openCommand(.prompts) }
+                try context.hotKeys.register("palette", shortcut) { [weak self] in self?.context.openPalette() }
             } catch {
                 notice = (error.message, false)
                 return
