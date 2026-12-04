@@ -96,3 +96,19 @@ public enum BoundedFile {
     }
 
 }
+
+/// Remembers a value for a fixed time after it was last left, such as the tab a closed panel showed.
+public struct RecentChoice<Value: Sendable>: Sendable {
+    public let lifetime: TimeInterval
+    private var left: (value: Value, at: Date)?
+
+    public init(lifetime: TimeInterval) { self.lifetime = lifetime }
+
+    public mutating func leave(_ value: Value, at date: Date) { left = (value, date) }
+
+    /// The value left behind, or nil when nothing was left or it is older than `lifetime`.
+    public func value(at date: Date) -> Value? {
+        guard let left, date.timeIntervalSince(left.at) < lifetime else { return nil }
+        return left.value
+    }
+}
