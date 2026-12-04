@@ -82,3 +82,26 @@ import Testing
         #expect(ShortAge.until(noon.addingTimeInterval(20), now: noon) == "20s")
     }
 }
+
+@Suite struct RecentChoiceTests {
+    let start = Date(timeIntervalSince1970: 1_000_000)
+
+    @Test func returnsNothingWhenNeverLeft() {
+        #expect(RecentChoice<String>(lifetime: 300).value(at: start) == nil)
+    }
+
+    @Test func returnsTheLastValueWithinTheLifetime() {
+        var choice = RecentChoice<String>(lifetime: 300)
+        choice.leave("search", at: start)
+        choice.leave("clipboard", at: start)
+        #expect(choice.value(at: start) == "clipboard")
+        #expect(choice.value(at: start.addingTimeInterval(299)) == "clipboard")
+    }
+
+    @Test func forgetsTheValueOnceTheLifetimeEnds() {
+        var choice = RecentChoice<String>(lifetime: 300)
+        choice.leave("clipboard", at: start)
+        #expect(choice.value(at: start.addingTimeInterval(300)) == nil)
+        #expect(choice.value(at: start.addingTimeInterval(3600)) == nil)
+    }
+}
