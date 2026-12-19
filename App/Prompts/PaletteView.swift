@@ -89,7 +89,7 @@ struct PaletteView: View {
     let model: PromptsModel
     let commands: CommandsModule
     let clipboard: ClipboardModule
-    @State private var query = ""
+    @Binding var query: String
     @State private var selection: String?
     @State private var filter = PaletteFilter.all
     @State private var busy = false
@@ -100,10 +100,11 @@ struct PaletteView: View {
     @State private var homeMemo = Memo<PaletteMemoKey, [PaletteEntry]>()
     @State private var resultsMemo = Memo<PaletteMemoKey, PaletteResults>()
 
-    init(model: PromptsModel, commands: CommandsModule, clipboard: ClipboardModule) {
+    init(model: PromptsModel, commands: CommandsModule, clipboard: ClipboardModule, query: Binding<String>) {
         self.model = model
         self.commands = commands
         self.clipboard = clipboard
+        _query = query
         var usage: [String: String] = [:]
         for action in model.snapshot?.actions ?? [] { usage[action.id] = action.lastUsedAt }
         _frozenUsage = State(initialValue: usage)
