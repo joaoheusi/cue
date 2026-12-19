@@ -254,7 +254,11 @@ struct PaletteView: View {
                 }
             footer(current, count: trimmed.isEmpty ? snapshot.actions.filter(\.enabled).count + commands.scripts.count : found.count(filter), searching: !trimmed.isEmpty)
         }
-        .onAppear(perform: takePendingAsk)
+        .onAppear {
+            // Text carried over from another tab: drop file hits left from an older query before they show.
+            commands.files.narrow(to: query)
+            takePendingAsk()
+        }
         .onChange(of: model.pendingAsk?.id) { takePendingAsk() }
         .onChange(of: query) {
             error = nil
