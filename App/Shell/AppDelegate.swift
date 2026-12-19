@@ -23,11 +23,11 @@ import SwiftUI
             return
         }
         prompts.commands = commands
-        command = CommandWindowController(context: context) { [unowned self] scope in
+        command = CommandWindowController(context: context) { [unowned self] scope, query in
             switch scope {
-            case .prompts: AnyView(PaletteView(model: prompts.model, commands: commands, clipboard: clipboard))
-            case .clipboard: clipboard.commandView()
-            case .menuBar: menuBar.commandView()
+            case .prompts: AnyView(PaletteView(model: prompts.model, commands: commands, clipboard: clipboard, query: query))
+            case .clipboard: clipboard.commandView(query: query)
+            case .menuBar: menuBar.commandView(query: query)
             }
         }
         settings = SettingsWindowController { [unowned self] in
