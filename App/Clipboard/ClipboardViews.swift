@@ -37,7 +37,7 @@ private struct ClipEntry: Identifiable {
 
 struct ClipboardCommandView: View {
     let module: ClipboardModule
-    @State private var query = ""
+    @Binding var query: String
     @State private var selection: String?
     @State private var filter = ClipFilter.all
     @State private var app: String?

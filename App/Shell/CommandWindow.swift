@@ -28,6 +28,8 @@ final class CommandPanel: NSPanel {
 
 @MainActor @Observable final class CommandState {
     var scope: CommandScope = .prompts
+    /// The search text, shared by every tab while the panel stays open.
+    var query = ""
     var openID = UUID()
     var hidesSwitcher = false
     var recent = RecentChoice<CommandScope>(lifetime: 300)
@@ -44,7 +46,7 @@ struct HidesSwitcherKey: PreferenceKey {
     private let context: AppContext
     private var hiding = false
 
-    init(context: AppContext, content: @escaping (CommandScope) -> AnyView) {
+    init(context: AppContext, content: @escaping (CommandScope, Binding<String>) -> AnyView) {
         self.context = context
         super.init()
         panel.delegate = self
@@ -81,6 +83,7 @@ struct HidesSwitcherKey: PreferenceKey {
             invocation = Invocation(target: .failure(PasteFailure.targetUnavailable.error), front: NSWorkspace.shared.frontmostApplication)
             context.invocation = invocation
             state.openID = UUID()
+            state.query = ""
             if !panel.isVisible { position() }
         }
         state.scope = scope
@@ -123,7 +126,7 @@ struct HidesSwitcherKey: PreferenceKey {
 private struct CommandRoot: View {
     @Bindable var state: CommandState
     let context: AppContext
-    let content: (CommandScope) -> AnyView
+    let content: (CommandScope, Binding<String>) -> AnyView
 
     private var settingsTab: SettingsTab {
         switch state.scope {
@@ -134,7 +137,7 @@ private struct CommandRoot: View {
     }
 
     var body: some View {
-        content(state.scope)
+        content(state.scope, $state.query)
             .id("\(state.scope.rawValue)-\(state.openID)")
             .overlay(alignment: .topTrailing) { switcher }
             .onPreferenceChange(HidesSwitcherKey.self) { value in MainActor.assumeIsolated { state.hidesSwitcher = value } }

@@ -98,7 +98,7 @@ struct ClipboardStatus: Equatable {
         return item
     }
 
-    func commandView() -> AnyView { AnyView(ClipboardCommandView(module: self)) }
+    func commandView(query: Binding<String>) -> AnyView { AnyView(ClipboardCommandView(module: self, query: query)) }
 
     func settingsView() -> AnyView { AnyView(ClipboardSettingsView(module: self)) }
 
