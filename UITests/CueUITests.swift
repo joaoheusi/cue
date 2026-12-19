@@ -301,6 +301,62 @@ final class CueUITests: XCTestCase {
         XCTAssertTrue(search.waitForExistence(timeout: 5))
     }
 
+    private func waitForValue(_ field: XCUIElement, _ expected: String, timeout: TimeInterval = 5) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if (field.value as? String ?? "") == expected { return true }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+        }
+        return false
+    }
+
+    func testSearchTextIsKeptAcrossTabsUntilThePanelReopens() throws {
+        let app = try launchWithCapture()
+        let search = app.textFields["command.search"]
+        let token = "keep\(UUID().uuidString.prefix(8).lowercased())"
+        let match = "\(token) wanted on the other tab"
+        let other = "unrelated copy \(UUID().uuidString)"
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(match, forType: .string)
+        XCTAssertTrue(app.staticTexts[match].firstMatch.waitForExistence(timeout: 40))
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(other, forType: .string)
+        XCTAssertTrue(app.staticTexts[other].firstMatch.waitForExistence(timeout: 40))
+
+        search.typeKey("1", modifierFlags: .command)
+        search.typeText(token)
+        XCTAssertTrue(waitForValue(search, token))
+
+        app.typeKey("2", modifierFlags: .command)
+        XCTAssertTrue(waitForValue(search, token), "Switching to Clipboard should keep the text.")
+        XCTAssertTrue(app.staticTexts[match].firstMatch.waitForExistence(timeout: 5), "Clipboard should filter by the carried-over text.")
+        XCTAssertTrue(app.staticTexts[other].firstMatch.waitForNonExistence(timeout: 5), "Clipboard should hide rows that do not match.")
+
+        app.typeKey("3", modifierFlags: .command)
+        XCTAssertTrue(app.staticTexts["Menu bar hiding is off"].waitForExistence(timeout: 5))
+
+        app.typeKey("1", modifierFlags: .command)
+        XCTAssertTrue(waitForValue(search, token), "The text should survive a round trip through every tab.")
+
+        search.typeKey(.escape, modifierFlags: [])
+        XCTAssertTrue(waitForValue(search, ""), "Esc on a non-empty field clears the text.")
+        XCTAssertTrue(search.isHittable, "The first Esc only clears the text.")
+
+        search.typeText("rewrite")
+        XCTAssertTrue(app.staticTexts["Rewrite clearly"].waitForExistence(timeout: 5))
+        search.typeKey(.return, modifierFlags: .shift)
+        XCTAssertTrue(search.waitForNonExistence(timeout: 5), "Copying closes the panel.")
+
+        let status = app.statusItems["cue.statusItem"]
+        XCTAssertTrue(status.waitForExistence(timeout: 5))
+        status.click()
+        let open = app.menuItems["Search"]
+        XCTAssertTrue(open.waitForExistence(timeout: 5))
+        open.click()
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        XCTAssertTrue(waitForValue(search, ""), "A new opening starts with an empty field.")
+    }
+
     private func launchWithCapture() throws -> XCUIApplication {
         let saved = NSPasteboard.general.string(forType: .string)
         addTeardownBlock {

@@ -448,7 +448,7 @@ import UniformTypeIdentifiers
 
     func openSettings() { context.openSettings(.menuBar) }
 
-    func commandView() -> AnyView { AnyView(MenuBarCommandView(module: self)) }
+    func commandView(query: Binding<String>) -> AnyView { AnyView(MenuBarCommandView(module: self, query: query)) }
 
     func settingsView() -> AnyView { AnyView(MenuBarSettingsView(module: self)) }
 

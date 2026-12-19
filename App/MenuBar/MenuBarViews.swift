@@ -16,7 +16,7 @@ private func sectionOptions(_ movable: Bool) -> [Segmented<MenuBarSection>.Optio
 
 struct MenuBarCommandView: View {
     let module: MenuBarModule
-    @State private var query = ""
+    @Binding var query: String
     @State private var selection: String?
 
     var body: some View {
