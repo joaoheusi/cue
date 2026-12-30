@@ -1,0 +1,30 @@
+name: Bug report
+description: Something in Cue does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the steps to reproduce it and what you expected. Remove private data from screenshots.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Cue version
+      description: Shown in Settings → General.
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Optional. Export them in Settings → Privacy. The report has no prompts or clipboard content, but it includes your data folder path, which contains your user name.
+      render: text

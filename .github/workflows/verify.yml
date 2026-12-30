@@ -1,6 +1,12 @@
 name: CI
 on:
   push:
+    # Every push to main that runs this workflow ships an update to users.
+    paths-ignore:
+      - '**.md'
+      - LICENSE
+      - docs/**
+      - .github/ISSUE_TEMPLATE/**
   pull_request:
   workflow_dispatch:
 permissions:
