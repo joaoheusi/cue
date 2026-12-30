@@ -90,13 +90,13 @@ Cue has no accounts, sync, or telemetry. It connects to two places:
 | Destination | When | Sends |
 | --- | --- | --- |
 | `api.anthropic.com` | You run a Claude action or test your key | The action's text and your API key |
-| `github.com` | Hourly update check | Nothing about you or your data |
+| `github.com` | Hourly update check and update downloads | A standard web request with Cue's version, and none of your Cue data |
 
 Scripts you add can make their own connections.
 
 - Clipboard contents are encrypted on disk, with the key in your Keychain.
 - Cue skips secure text fields, content marked as concealed, and common password managers.
-- API keys and tokens you copy are masked and deleted after five minutes by default.
+- When you copy an API key or token on its own and Cue recognizes it, Cue masks it and deletes it after five minutes by default. A key inside longer text is saved like any other text.
 - Your Anthropic key is stored in a `.env` file in the data folder by default. You can move it to the Keychain in Settings → Actions.
 
 ## Contributing
