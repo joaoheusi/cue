@@ -108,7 +108,9 @@ import CueKit
         items.compactMap { item in
             (item.value(forAttribute: NSMetadataItemPathKey) as? String).map {
                 Found(path: $0, type: item.value(forAttribute: NSMetadataItemContentTypeKey) as? String,
-                      created: item.value(forAttribute: NSMetadataItemFSCreationDateKey) as? Date)
+                      created: Screenshot.created(
+                        fileSystem: item.value(forAttribute: NSMetadataItemFSCreationDateKey) as? Date,
+                        content: item.value(forAttribute: NSMetadataItemContentCreationDateKey) as? Date))
             }
         }
     }
