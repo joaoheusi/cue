@@ -27,6 +27,22 @@ import Testing
         #expect(folder("~someone/Pictures") == desktop)
     }
 
+    @Test func createdSkipsTheEpochDateMacOS27Reports() {
+        let epoch = Date(timeIntervalSince1970: 0)
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        let old = start.addingTimeInterval(-1), new = start.addingTimeInterval(1)
+        #expect(Screenshot.created(fileSystem: new, content: old) == new)
+        #expect(Screenshot.created(fileSystem: nil, content: new) == new)
+        #expect(Screenshot.created(fileSystem: epoch, content: epoch) == nil)
+
+        var filter = ScreenshotFilter(start: start)
+        let cases: [(content: Date?, admitted: Bool)] = [(new, true), (old, false), (nil, false)]
+        for (index, item) in cases.enumerated() {
+            let created = Screenshot.created(fileSystem: epoch, content: item.content)
+            #expect(filter.admit(path: "/\(index).png", type: "public.png", created: created) == item.admitted)
+        }
+    }
+
     @Test func filterAdmitsOnlyNewScreenshotImagesOnce() {
         let start = Date(timeIntervalSince1970: 1_000_000)
         let after = start.addingTimeInterval(1)
